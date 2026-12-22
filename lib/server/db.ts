@@ -17,6 +17,9 @@ export function db(): postgres.Sql {
       prepare: false,
       max: 5,
       idle_timeout: 20,
+      // postgres.js 4 looks up unfamiliar types (our enums) on a second
+      // connection the first time it meets one; load them at pool start instead.
+      eager_types: true,
       onnotice: () => {},
     });
   }
