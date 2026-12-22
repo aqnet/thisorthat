@@ -25,7 +25,9 @@ const globalForDb = globalThis as unknown as { totSql?: postgres.Sql };
 
 export async function startHarness(): Promise<Harness> {
   const database: TestDatabase = await startTestDatabase();
-  const sql = postgres(database.url, { max: 1, prepare: false, onnotice: () => {} });
+  // eager_types: postgres.js 4 otherwise looks up our enum types on a second
+  // connection mid-query, and PGlite serves only one, so the query hangs.
+  const sql = postgres(database.url, { max: 1, prepare: false, eager_types: true, onnotice: () => {} });
   await sql`set role this_or_that_app`;
   // lib/server/db.ts reuses this pool rather than opening its own.
   globalForDb.totSql = sql;
